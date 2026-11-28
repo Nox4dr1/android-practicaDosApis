@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 data class AnimalesUiState(
     val cargando: Boolean = true,
     val error: String? = null,
-    val animales: List<AnimalExtinto> = emptyList()
+    val animales: List<AnimalExtinto> = emptyList(),
+    val textoBusqueda: String = "",
+    val busquedaHecha: String? = null
 )
 
 class AnimalesViewModel(
@@ -27,17 +29,31 @@ class AnimalesViewModel(
         cargar()
     }
 
-    fun cargar() {
-        _uiState.update { it.copy(cargando = true, error = null) }
+    fun cambiarTexto(texto: String) {
+        _uiState.update { it.copy(textoBusqueda = texto) }
+    }
 
+    fun cargar() {
+        _uiState.update { it.copy(busquedaHecha = null) }
+        ejecutar { repositorio.obtenerAnimales(CANTIDAD) }
+    }
+
+    fun buscar() {
+        val texto = _uiState.value.textoBusqueda.trim()
+        if (texto.isBlank()) {
+            cargar()
+            return
+        }
+        _uiState.update { it.copy(busquedaHecha = texto) }
+        ejecutar { repositorio.buscarAnimales(texto) }
+    }
+
+    private fun ejecutar(llamada: suspend () -> Resultado<List<AnimalExtinto>>) {
+        _uiState.update { it.copy(cargando = true, error = null) }
         viewModelScope.launch {
-            when (val resultado = repositorio.obtenerAnimales(CANTIDAD)) {
-                is Resultado.Exito -> _uiState.update {
-                    it.copy(cargando = false, animales = resultado.datos)
-                }
-                is Resultado.Error -> _uiState.update {
-                    it.copy(cargando = false, error = resultado.mensaje)
-                }
+            when (val resultado = llamada()) {
+                is Resultado.Exito -> _uiState.update { it.copy(cargando = false, animales = resultado.datos) }
+                is Resultado.Error -> _uiState.update { it.copy(cargando = false, error = resultado.mensaje) }
             }
         }
     }
