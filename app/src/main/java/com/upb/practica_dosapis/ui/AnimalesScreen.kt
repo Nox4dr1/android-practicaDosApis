@@ -29,39 +29,71 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.ImeAction
 import com.upb.practica_dosapis.model.AnimalExtinto
+import androidx.compose.ui.platform.LocalContext
+import coil.request.ImageRequest
 
 /** Pantalla principal. */
 @Composable
 fun AnimalesScreen(modifier: Modifier = Modifier, viewModel: AnimalesViewModel = viewModel()) {
-    val estado by viewModel.uiState.collectAsState()      // se suscribe: si el estado cambia, se redibuja
+    val estado by viewModel.uiState.collectAsState()
     val error = estado.error
 
-    when {
-        estado.cargando -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()                    // 1. esperando
-        }
-        error != null -> Column(                           // 2. salió mal
-            modifier.fillMaxSize().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+    Column(modifier.fillMaxSize().padding(16.dp)) {
+        Text("Animales extintos y dónde vivían", style = MaterialTheme.typography.headlineSmall)
+
+        // ---- Buscador: siempre visible ----
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(error, color = MaterialTheme.colorScheme.error)
-            Button(onClick = { viewModel.cargar() }, modifier = Modifier.padding(top = 12.dp)) {
-                Text("Reintentar")                         // solo AVISA al ViewModel
+            OutlinedTextField(
+                value = estado.textoBusqueda,                          // lo que muestra: viene del ViewModel
+                onValueChange = { viewModel.cambiarTexto(it) },        // cada letra: avisa al ViewModel
+                placeholder = { Text("Ej. dodo, pigeon, Mauritius") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { viewModel.buscar() }),  // la lupa del teclado
+                modifier = Modifier.weight(1f)
+            )
+            Button(onClick = { viewModel.buscar() }, modifier = Modifier.padding(start = 8.dp)) {
+                Text("Buscar")
             }
         }
-        else -> LazyColumn(                                // 3. salió bien
-            modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item { Text("Animales extintos y dónde vivían", style = MaterialTheme.typography.headlineSmall) }
-            items(estado.animales) { animal -> TarjetaAnimal(animal) }
+
+        // ---- Resultado: igual que antes, más el caso "no se encontró" ----
+        when {
+            estado.cargando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            error != null -> Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(error, color = MaterialTheme.colorScheme.error)
+                Button(onClick = { viewModel.buscar() }, modifier = Modifier.padding(top = 12.dp)) {
+                    Text("Reintentar")
+                }
+            }
+            estado.animales.isEmpty() -> Text(
+                "No se encontraron animales para «${estado.busquedaHecha}».",
+                modifier = Modifier.padding(top = 24.dp)
+            )
+            else -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(estado.animales) { animal -> TarjetaAnimal(animal) }
+            }
         }
     }
 }
-/** Una tarjeta: arriba los datos del animal y abajo los del lugar. */
 @Composable
 private fun TarjetaAnimal(animal: AnimalExtinto) {
     Card(Modifier.fillMaxWidth()) {
@@ -71,7 +103,11 @@ private fun TarjetaAnimal(animal: AnimalExtinto) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (animal.imagenUrl != null) {
                     AsyncImage(
-                        model = animal.imagenUrl,
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(animal.imagenUrl)                      // qué imagen
+                            .addHeader("User-Agent", AGENTE_USUARIO)     // quién la pide (lo que exige Wikimedia)
+                            .crossfade(true)                             // aparece suavemente
+                            .build(),
                         contentDescription = animal.nombreComun,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(80.dp)
@@ -109,3 +145,4 @@ private fun TarjetaAnimal(animal: AnimalExtinto) {
 
 @Composable
 private fun Spacer8() = Box(Modifier.height(0.dp))
+private const val AGENTE_USUARIO = "PracticaDosApis/1.0 (app de estudiante, UPB Bolivia)"
