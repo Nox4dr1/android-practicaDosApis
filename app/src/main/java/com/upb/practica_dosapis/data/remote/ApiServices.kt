@@ -6,10 +6,10 @@ import retrofit2.http.Query
 
 
 interface ExtinctApiService {
-    @GET("animal/{cantidad}")                          // la ruta, con el hueco entre llaves {}
+    @GET("animal/{cantidad}")
     suspend fun obtenerAnimales(
-        @Path("cantidad") cantidad: Int       // ¿Path o Query? ¿cómo se llama el hueco?
-    ): AnimalesResponse                   // ¿qué clase envuelve la respuesta?
+        @Path("cantidad") cantidad: Int
+    ): AnimalesResponse
 }
 
 interface GeocodingApiService {
