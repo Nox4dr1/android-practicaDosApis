@@ -24,7 +24,8 @@ fun AnimalDto.aAnimalExtinto(lugarDto: LugarDto?): AnimalExtinto = AnimalExtinto
     nombreCientifico = binomialName,
     ultimoRegistro = lastRecord,
     descripcion = shortDesc?.trim()?.takeIf { it.isNotBlank() } ?: "Sin descripción",
-    imagenUrl = imageSrc.takeIf { it.startsWith("http") },   // "false" → null
+    imagenUrl = imageSrc.takeIf { it.startsWith("http") }
+        ?.replace("/220px-", "/250px-"),
     lugarOriginal = location,
     lugar = lugarDto?.aLugar()
 )

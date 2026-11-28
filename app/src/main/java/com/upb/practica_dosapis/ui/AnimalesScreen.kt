@@ -35,7 +35,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.ImeAction
 import com.upb.practica_dosapis.model.AnimalExtinto
 import androidx.compose.ui.platform.LocalContext
+import android.util.Log
 import coil.request.ImageRequest
+
 
 /** Pantalla principal. */
 @Composable
@@ -46,18 +48,17 @@ fun AnimalesScreen(modifier: Modifier = Modifier, viewModel: AnimalesViewModel =
     Column(modifier.fillMaxSize().padding(16.dp)) {
         Text("Animales extintos y dónde vivían", style = MaterialTheme.typography.headlineSmall)
 
-        // ---- Buscador: siempre visible ----
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
-                value = estado.textoBusqueda,                          // lo que muestra: viene del ViewModel
-                onValueChange = { viewModel.cambiarTexto(it) },        // cada letra: avisa al ViewModel
+                value = estado.textoBusqueda,
+                onValueChange = { viewModel.cambiarTexto(it) },
                 placeholder = { Text("Ej. dodo, pigeon, Mauritius") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { viewModel.buscar() }),  // la lupa del teclado
+                keyboardActions = KeyboardActions(onSearch = { viewModel.buscar() }),
                 modifier = Modifier.weight(1f)
             )
             Button(onClick = { viewModel.buscar() }, modifier = Modifier.padding(start = 8.dp)) {
@@ -65,7 +66,6 @@ fun AnimalesScreen(modifier: Modifier = Modifier, viewModel: AnimalesViewModel =
             }
         }
 
-        // ---- Resultado: igual que antes, más el caso "no se encontró" ----
         when {
             estado.cargando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -104,16 +104,25 @@ private fun TarjetaAnimal(animal: AnimalExtinto) {
                 if (animal.imagenUrl != null) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data(animal.imagenUrl)                      // qué imagen
-                            .addHeader("User-Agent", AGENTE_USUARIO)     // quién la pide (lo que exige Wikimedia)
-                            .crossfade(true)                             // aparece suavemente
+                            .data(animal.imagenUrl)
+                            .addHeader("User-Agent", AGENTE_USUARIO)
+                            .crossfade(true)
                             .build(),
                         contentDescription = animal.nombreComun,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(80.dp)
+                        modifier = Modifier.size(80.dp),
+                        onLoading = {
+                            Log.d("ImagenAnimal", "Cargando ${animal.imagenUrl}")
+                        },
+                        onSuccess = {
+                            Log.d("ImagenAnimal", "OK ${animal.imagenUrl}")
+                        },
+                        onError = { falla ->
+                            Log.e("ImagenAnimal", "No cargó ${animal.imagenUrl} → ${falla.result.throwable}")
+                        }
                     )
                 } else {
-                    Box(                                   // tu idea de la pregunta 8: un cuadro "Sin imagen"
+                    Box(
                         Modifier.size(80.dp).background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) }
@@ -135,14 +144,12 @@ private fun TarjetaAnimal(animal: AnimalExtinto) {
                 Text(lugar.poblacion, style = MaterialTheme.typography.bodySmall)
                 Text("Coordenadas: ${lugar.coordenadas}", style = MaterialTheme.typography.bodySmall)
             } else {
-                Text("📍 ${animal.lugarOriginal}", style = MaterialTheme.typography.titleSmall)  // tu idea de la pregunta 9
+                Text("📍 ${animal.lugarOriginal}", style = MaterialTheme.typography.titleSmall)
                 Text("Sin datos del lugar", style = MaterialTheme.typography.bodySmall)
             }
-            Spacer8()
         }
     }
 }
 
-@Composable
-private fun Spacer8() = Box(Modifier.height(0.dp))
+
 private const val AGENTE_USUARIO = "PracticaDosApis/1.0 (app de estudiante, UPB Bolivia)"
