@@ -1,5 +1,6 @@
 package com.upb.practica_dosapis.data
 
+import com.upb.practica_dosapis.data.remote.AnimalDto
 import com.upb.practica_dosapis.data.remote.ExtinctApiService
 import com.upb.practica_dosapis.data.remote.GeocodingApiService
 import com.upb.practica_dosapis.data.remote.LugarDto
@@ -15,6 +16,7 @@ class AnimalesRepository(
     private val extinctApi: ExtinctApiService = RetrofitClient.extinctApi,
     private val geocodingApi: GeocodingApiService = RetrofitClient.geocodingApi
 ) {
+    private var todosLosAnimales: List<AnimalDto>? = null
     suspend fun obtenerAnimales(cantidad: Int): Resultado<List<AnimalExtinto>> = llamarApi {
         val animales = extinctApi.obtenerAnimales(cantidad).data
         animales.map { animal ->
@@ -23,10 +25,24 @@ class AnimalesRepository(
         }
     }
 
-    /**
-     * Busca el lugar en la API 2. Si falla o no lo encuentra, devuelve null:
-     * el animal se muestra igual, solo que sin datos del lugar.
-     */
+    suspend fun buscarAnimales(texto: String): Resultado<List<AnimalExtinto>> = llamarApi {
+        val todos = todosLosAnimales
+            ?: extinctApi.obtenerAnimales(TOTAL_ANIMALES).data.also { todosLosAnimales = it }
+
+        // Filtrar .
+        val coincidencias = todos.filter { it.coincideCon(texto.trim()) }.take(MAX_RESULTADOS)
+
+        coincidencias.map { animal ->
+            animal.aAnimalExtinto(buscarLugar(animal.lugarParaBuscar()))
+        }
+    }
+
+    /** ¿El texto aparece en alguno de los nombres o en el lugar? Sin importar mayúsculas. */
+    private fun AnimalDto.coincideCon(texto: String): Boolean =
+        commonName?.contains(texto, ignoreCase = true) == true ||
+                binomialName.contains(texto, ignoreCase = true) ||
+                location.contains(texto, ignoreCase = true)
+
     private suspend fun buscarLugar(nombre: String): LugarDto? =
         try {
             geocodingApi.buscarLugar(nombre = nombre, cantidad = 1, idioma = "es")
@@ -49,5 +65,9 @@ class AnimalesRepository(
         } catch (e: Exception) {
             Resultado.Error("Ocurrió un error inesperado.")
         }
+    private companion object {
+        const val TOTAL_ANIMALES = 804      // la API acepta de 1 a 804
+        const val MAX_RESULTADOS = 10       // para no hacer cientos de llamadas a la API 2
+    }
 
 }
