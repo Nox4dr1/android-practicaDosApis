@@ -52,4 +52,15 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Consumo de API REST: Retrofit + Gson
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    // Ver las peticiones en Logcat (filtro "OkHttp")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    // Corrutinas: suspend y viewModelScope
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // viewModel() dentro de Compose
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
+    // Imágenes desde una URL (la foto del animal)
+    implementation("io.coil-kt:coil-compose:2.7.0")
 }
