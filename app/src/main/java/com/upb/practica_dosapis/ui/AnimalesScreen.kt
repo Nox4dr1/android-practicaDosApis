@@ -111,12 +111,6 @@ private fun TarjetaAnimal(animal: AnimalExtinto) {
                         contentDescription = animal.nombreComun,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(80.dp),
-                        onLoading = {
-                            Log.d("ImagenAnimal", "Cargando ${animal.imagenUrl}")
-                        },
-                        onSuccess = {
-                            Log.d("ImagenAnimal", "OK ${animal.imagenUrl}")
-                        },
                         onError = { falla ->
                             Log.e("ImagenAnimal", "No cargó ${animal.imagenUrl} → ${falla.result.throwable}")
                         }
