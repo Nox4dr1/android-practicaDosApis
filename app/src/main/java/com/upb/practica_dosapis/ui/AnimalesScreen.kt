@@ -37,6 +37,12 @@ import com.upb.practica_dosapis.model.AnimalExtinto
 import androidx.compose.ui.platform.LocalContext
 import android.util.Log
 import coil.request.ImageRequest
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Color
 
 
 /** Pantalla principal. */
@@ -89,16 +95,26 @@ fun AnimalesScreen(modifier: Modifier = Modifier, viewModel: AnimalesViewModel =
                 contentPadding = PaddingValues(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(estado.animales) { animal -> TarjetaAnimal(animal) }
+                items(estado.animales) { animal ->
+                    TarjetaAnimal(
+                        animal = animal,
+                        esFavorito = animal.nombreCientifico in estado.favoritosClaves,   // dato de Room
+                        onFavoritoClick = { viewModel.alternarFavorito(animal) }          // aviso al ViewModel
+                    )
+                }
             }
         }
     }
 }
+/** Una tarjeta. No sabe de Room: recibe si es favorito y avisa cuando se toca el corazón. */
 @Composable
-private fun TarjetaAnimal(animal: AnimalExtinto) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-
+fun TarjetaAnimal(
+    animal: AnimalExtinto,
+    esFavorito: Boolean,
+    onFavoritoClick: () -> Unit
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp)) {
             // para api 1
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (animal.imagenUrl != null) {
@@ -121,10 +137,17 @@ private fun TarjetaAnimal(animal: AnimalExtinto) {
                         contentAlignment = Alignment.Center
                     ) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) }
                 }
-                Column(Modifier.padding(start = 12.dp)) {
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {          // ← .weight(1f) NUEVO
                     Text(animal.nombreComun, style = MaterialTheme.typography.titleMedium)
                     Text(animal.nombreCientifico, fontStyle = FontStyle.Italic)
                     Text("Último registro: ${animal.ultimoRegistro}", style = MaterialTheme.typography.bodySmall)
+                }
+                IconButton(onClick = onFavoritoClick) {                       // ← NUEVO
+                    Icon(
+                        imageVector = if (esFavorito) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = if (esFavorito) "Quitar de favoritos" else "Agregar a favoritos",
+                        tint = if (esFavorito) Color(0xFFE53935) else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
             Text(animal.descripcion, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
