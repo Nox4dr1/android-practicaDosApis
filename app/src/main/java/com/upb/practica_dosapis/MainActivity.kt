@@ -13,6 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.upb.practica_dosapis.ui.AnimalesScreen
 import com.upb.practica_dosapis.ui.theme.PracticaDosApisTheme
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.upb.practica_dosapis.ui.FavoritosScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,7 +27,21 @@ class MainActivity : ComponentActivity() {
         setContent {
             PracticaDosApisTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AnimalesScreen(modifier = Modifier.padding(innerPadding))
+                    // false = lista de animales; true = mis favoritos
+                    var verFavoritos by rememberSaveable { mutableStateOf(false) }
+
+                    if (verFavoritos) {
+                        BackHandler { verFavoritos = false }           // botón "atrás"
+                        FavoritosScreen(
+                            onVolver = { verFavoritos = false },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    } else {
+                        AnimalesScreen(
+                            onVerFavoritos = { verFavoritos = true },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    }
                 }
             }
         }

@@ -47,12 +47,25 @@ import androidx.compose.ui.graphics.Color
 
 /** Pantalla principal. */
 @Composable
-fun AnimalesScreen(modifier: Modifier = Modifier, viewModel: AnimalesViewModel = viewModel()) {
+fun AnimalesScreen(
+    onVerFavoritos: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AnimalesViewModel = viewModel()
+) {
     val estado by viewModel.uiState.collectAsState()
     val error = estado.error
 
     Column(modifier.fillMaxSize().padding(16.dp)) {
-        Text("Animales extintos y dónde vivían", style = MaterialTheme.typography.headlineSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Animales extintos y dónde vivían",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onVerFavoritos) {
+                Icon(Icons.Filled.Favorite, contentDescription = "Ver mis favoritos", tint = Color(0xFFE53935))
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -137,12 +150,12 @@ fun TarjetaAnimal(
                         contentAlignment = Alignment.Center
                     ) { Text("Sin imagen", style = MaterialTheme.typography.labelSmall) }
                 }
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {          // ← .weight(1f) NUEVO
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(animal.nombreComun, style = MaterialTheme.typography.titleMedium)
                     Text(animal.nombreCientifico, fontStyle = FontStyle.Italic)
                     Text("Último registro: ${animal.ultimoRegistro}", style = MaterialTheme.typography.bodySmall)
                 }
-                IconButton(onClick = onFavoritoClick) {                       // ← NUEVO
+                IconButton(onClick = onFavoritoClick) {
                     Icon(
                         imageVector = if (esFavorito) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         contentDescription = if (esFavorito) "Quitar de favoritos" else "Agregar a favoritos",
