@@ -5,7 +5,8 @@ import com.upb.practica_dosapis.data.remote.LugarDto
 import com.upb.practica_dosapis.model.AnimalExtinto
 import com.upb.practica_dosapis.data.local.FavoritoEntity
 import com.upb.practica_dosapis.model.Lugar
-
+import com.upb.practica_dosapis.data.local.AnimalCacheEntity
+import com.upb.practica_dosapis.data.local.LugarCacheEntity
 
 fun AnimalDto.lugarParaBuscar(): String =
     location.substringAfterLast(',').trim()
@@ -65,4 +66,50 @@ fun FavoritoEntity.aAnimalExtinto(): AnimalExtinto = AnimalExtinto(
             coordenadas = lugarCoordenadas.orEmpty()
         )
     }
+)
+
+// Mapeadores de la caché: DTO ↔ entidad.
+
+
+// Animal de la API → fila de "animales_cache".
+fun AnimalDto.aEntidadCache(): AnimalCacheEntity = AnimalCacheEntity(
+    nombreCientifico = binomialName,
+    nombreComun = commonName,
+    lugar = location,
+    wikiLink = wikiLink,
+    imagenSrc = imageSrc,
+    descripcion = shortDesc,
+    ultimoRegistro = lastRecord
+)
+
+// Fila de "animales_cache" a animal con la forma de la API.
+fun AnimalCacheEntity.aDto(): AnimalDto = AnimalDto(
+    binomialName = nombreCientifico,
+    commonName = nombreComun,
+    location = lugar,
+    wikiLink = wikiLink,
+    imageSrc = imagenSrc,
+    shortDesc = descripcion,
+    lastRecord = ultimoRegistro
+)
+
+// Lugar de la API a fila de "lugares_cache".
+fun LugarDto.aEntidadCache(consulta: String): LugarCacheEntity = LugarCacheEntity(
+    consulta = consulta,
+    nombre = name,
+    latitud = latitude,
+    longitud = longitude,
+    poblacion = population,
+    pais = country,
+    codigoPais = countryCode
+)
+
+// Fila de "lugares_cache"a lugar con la forma de la API. */
+fun LugarCacheEntity.aDto(): LugarDto = LugarDto(
+    name = nombre,
+    latitude = latitud,
+    longitude = longitud,
+    population = poblacion,
+    country = pais,
+    countryCode = codigoPais
 )

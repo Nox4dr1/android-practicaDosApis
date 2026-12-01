@@ -30,9 +30,9 @@ data class AnimalesUiState(
 
 class AnimalesViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repositorio = AnimalesRepository()
-    private val favoritosRepositorio =
-        FavoritosRepository(AnimalesDatabase.obtener(application).favoritoDao())
+    private val baseDeDatos = AnimalesDatabase.obtener(application)
+    private val repositorio = AnimalesRepository(baseDeDatos.animalCacheDao(), baseDeDatos.lugarCacheDao())
+    private val favoritosRepositorio = FavoritosRepository(baseDeDatos.favoritoDao())
 
     // Fuente 1: viene de la API (privado: solo este ViewModel lo modifica).
     private val _estadoApi = MutableStateFlow(AnimalesUiState())

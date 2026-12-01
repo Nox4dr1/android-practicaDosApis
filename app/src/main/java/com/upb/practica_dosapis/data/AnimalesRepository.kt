@@ -10,32 +10,40 @@ import com.upb.practica_dosapis.util.Resultado
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
+import com.upb.practica_dosapis.data.local.AnimalCacheDao
+import com.upb.practica_dosapis.data.local.LugarCacheDao
 
 
+// Coordina las 2 APIs y la caché de Room (offline-first)
 class AnimalesRepository(
+    private val animalCacheDao: AnimalCacheDao,
+    private val lugarCacheDao: LugarCacheDao,
     private val extinctApi: ExtinctApiService = RetrofitClient.extinctApi,
     private val geocodingApi: GeocodingApiService = RetrofitClient.geocodingApi
 ) {
-    private var todosLosAnimales: List<AnimalDto>? = null
+    /** Lista inicial: N animales al azar, tomados de la caché. */
     suspend fun obtenerAnimales(cantidad: Int): Resultado<List<AnimalExtinto>> = llamarApi {
-        val animales = extinctApi.obtenerAnimales(cantidad).data
-        animales.map { animal ->
-            val lugar = buscarLugar(animal.lugarParaBuscar())
-            animal.aAnimalExtinto(lugar)
+        obtenerTodos().shuffled().take(cantidad).map { animal ->
+            animal.aAnimalExtinto(buscarLugar(animal.lugarParaBuscar()))
         }
     }
 
+    /** Busca por nombre o lugar en los 804 animales de la caché. */
     suspend fun buscarAnimales(texto: String): Resultado<List<AnimalExtinto>> = llamarApi {
-        val todos = todosLosAnimales
-            ?: extinctApi.obtenerAnimales(TOTAL_ANIMALES).data.also { todosLosAnimales = it }
-
-        // Filtrar .
-        val coincidencias = todos.filter { it.coincideCon(texto.trim()) }.take(MAX_RESULTADOS)
-
+        val coincidencias = obtenerTodos().filter { it.coincideCon(texto.trim()) }.take(MAX_RESULTADOS)
         coincidencias.map { animal ->
             animal.aAnimalExtinto(buscarLugar(animal.lugarParaBuscar()))
         }
     }
+
+    private suspend fun obtenerTodos(): List<AnimalDto> {
+        if (animalCacheDao.contar() == 0) {
+            val descargados = extinctApi.obtenerAnimales(TOTAL_ANIMALES).data   // API: solo para LLENAR
+            animalCacheDao.insertarTodos(descargados.map { it.aEntidadCache() })
+        }
+        return animalCacheDao.obtenerTodos().map { it.aDto() }                  // se LEE siempre de Room
+    }
+
 
     /** ¿El texto aparece en alguno de los nombres o en el lugar? Sin importar mayúsculas. */
     private fun AnimalDto.coincideCon(texto: String): Boolean =
@@ -43,15 +51,19 @@ class AnimalesRepository(
                 binomialName.contains(texto, ignoreCase = true) ||
                 location.contains(texto, ignoreCase = true)
 
-    private suspend fun buscarLugar(nombre: String): LugarDto? =
-        try {
+    private suspend fun buscarLugar(nombre: String): LugarDto? {
+        lugarCacheDao.buscar(nombre)?.let { guardado -> return guardado.aDto() }
+
+        return try {
             geocodingApi.buscarLugar(nombre = nombre, cantidad = 1, idioma = "es")
-                .results?.firstOrNull()                                // la lista puede venir null o vacía
+                .results?.firstOrNull()
+                ?.also { lugar -> lugarCacheDao.insertar(lugar.aEntidadCache(consulta = nombre)) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             null
         }
+    }
 
     private suspend fun <T> llamarApi(llamada: suspend () -> T): Resultado<T> =
         try {
