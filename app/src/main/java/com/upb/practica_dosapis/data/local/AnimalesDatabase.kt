@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         AnimalCacheEntity::class,
         LugarCacheEntity::class
     ],
-    version = 2,                                  // era 1
+    version = 2,                                  // v2: se agregaron las cachés
     exportSchema = false
 )
 abstract class AnimalesDatabase : RoomDatabase() {

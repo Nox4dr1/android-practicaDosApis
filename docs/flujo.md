@@ -52,7 +52,7 @@
 3. **Caché de imágenes:** `PracticaApplication` configura `ImageLoader` de Coil con `respectCacheHeaders(false)` para servir desde la memoria/disco del dispositivo las imágenes visualizadas previamente.
 4. **Limitaciones offline:**
    - Si se requiere un lugar que no fue previamente guardado en `lugares_cache`, `buscarLugar()` captura la excepción de red y devuelve `null`, mostrando el lugar original sin coordenadas/país.
-   - Las imágenes que nunca se descargaron no se mostrarán offline (muestran recuadro de error/sin imagen).
+   - Las imágenes que nunca se descargaron no se muestran offline: queda el espacio vacío de la imagen (el recuadro "Sin imagen" solo aparece cuando la API no tiene foto)
    - Si la app se ejecuta por primera vez sin conexión (con `animales_cache` vacía), `obtenerTodos()` falla al intentar llamar a la API y el repositorio devuelve `Resultado.Error`, mostrando la pantalla de error con "Reintentar".
 
 ## Rotación de pantalla

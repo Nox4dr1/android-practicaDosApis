@@ -61,4 +61,4 @@ Se aplicó MVVM. Cada capa solo conoce a la que tiene debajo. Se integró una ca
 | API 1 sin conexión (caché poblada) | Se lee el catálogo completo desde `animales_cache` sin generar error de red |
 | API 2 para un lugar no almacenado | `buscarLugar()` devuelve `null`; el animal se muestra con su `location` original |
 | `CancellationException` | Se relanza: la cancelación de la corrutina no es un error |
-| Imagen no disponible u offline no vista | `imagenUrl = null` o fallo de red → recuadro "Sin imagen" o soporte de caché de Coil |
+| Imagen no disponible u offline no vista | `imagenUrl = null` → recuadro "Sin imagen"; imagen no descargada sin internet → espacio vacío (Coil solo muestra las ya vistas) |

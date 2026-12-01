@@ -73,10 +73,14 @@ private val MIGRACION_1_2 = object : Migration(1, 2) {
 
 La migración crea las dos tablas nuevas mediante `CREATE TABLE IF NOT EXISTS` sin modificar la tabla `favoritos` existente ni destruir sus datos previos.
 
-## Elección de KSP sobre Kapt
+### Elección de KSP sobre kapt
 
-- **Compatibilidad con Kotlin integrado y AGP 9:** AGP 9.x utiliza el compilador integrado de Kotlin. `kapt` se encuentra en estado de mantenimiento y genera conflictos con las cadenas de herramientas modernas.
-- **Rendimiento de compilación:** KSP (Kotlin Symbol Processing) analiza el código fuente de Kotlin directamente sin generar *stubs* de Java, logrando velocidades de compilación hasta 2x más rápidas en la generación de código para DAOs y entidades de Room.
+- **Incompatibilidad de kapt con AGP 9:** el proyecto usa AGP 9.5.3, que trae Kotlin integrado.
+  El plugin `org.jetbrains.kotlin.kapt` que usa el manual del curso es incompatible con el Kotlin
+  integrado, por lo que se usó KSP, que Room soporta.
+- **Versión de KSP:** con la versión 2.2.10-2.0.2 la compilación falló con
+  "Using kotlin.sourceSets DSL to add Kotlin sources is not allowed with built-in Kotlin".
+  Se resolvió actualizando a KSP 2.3.5, sin desactivar la verificación en `gradle.properties`.
 
 ## Pruebas de persistencia realizadas
 

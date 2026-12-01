@@ -22,7 +22,7 @@ data class AnimalesUiState(
     val animales: List<AnimalExtinto> = emptyList(),
     val textoBusqueda: String = "",
     val busquedaHecha: String? = null,
-    val favoritosClaves: Set<String> = emptySet()               // NUEVO: viene de Room
+    val favoritosClaves: Set<String> = emptySet()               // viene de Room
 )
 
 // Junta dos fuentes: el estado de la API (animales, carga, error) y los favoritos de Room.
